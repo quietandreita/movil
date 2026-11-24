@@ -14,7 +14,7 @@
 - Python 3.12 o más reciente
 - MySQL 8
 - Una cuenta gratuita de Expo
-- La app **Expo Go** en tu celular
+- La app Expo Go en tu celular
 - Que el celular y la computadora estén en la misma red Wi-Fi
 
 ## Partes del proyecto
@@ -72,7 +72,7 @@ Si vas a crear el proyecto desde cero, usa la versión 57 de Expo:
 npx create-expo-app@latest movil --template default@sdk-57
 ```
 
-Después borra las carpetas de ejemplo (`app`, `components`, `constants`, `hooks`, `scripts` y `src`) y copia en su lugar las carpetas `app` y `src` y los archivos `app.json`, `tsconfig.json` y `.env.example` de este proyecto.
+Después borra las carpetas de ejemplo (`app`, `components`, `constants`, `hooks`, `scripts` y `src`) y copia en su lugar las carpetas `app` y `src` y los archivos `app.json`, `tsconfig.json` y `.env` de este proyecto.
 
 Instala lo que necesita la app:
 
