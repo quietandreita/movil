@@ -1,56 +1,137 @@
-# Welcome to your Expo app 👋
+# Geo Salon App
+## Funciones
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+- **Iniciar sesión** con correo y contraseña.
+- **Citas:** registrar, cambiar y cancelar citas, y elegir qué estilista atiende.
+- **Agenda:** ver las citas de cada día y marcar las que ya se realizaron.
+- **Cotizaciones:** calcular el costo de uno o varios servicios y consultar las anteriores.
+- **Inventario:** registrar productos, anotar entradas y salidas, y pedir más producto al proveedor.
+- **Alertas:** la dueña recibe un aviso cuando un producto se está acabando.
 
-## Get started
+## Requisitos
 
-1. Install dependencies
+- Node.js 22
+- Python 3.12 o más reciente
+- MySQL 8
+- Una cuenta gratuita de Expo
+- La app **Expo Go** en tu celular
+- Que el celular y la computadora estén en la misma red Wi-Fi
 
-   ```bash
-   npm install
-   ```
+## Partes del proyecto
 
-2. Start the app
+- `base_datos`: archivos para crear la base de datos.
+- `backend`: el programa que guarda y entrega la información.
+- `movil`: la aplicación del celular.
 
-   ```bash
-   npx expo start
-   ```
 
-In the output, you'll find options to open the app in a
+**Arquitectura**
+Backend
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+rutas/: reciben las peticiones HTTP y aplican los permisos.
+validaciones/: revisan los datos de entrada.
+servicios/: reglas de negocio y transacciones.
+repositorios/: acceso a MySQL, siempre con consultas parametrizadas.
+seguridad/: hash de contraseñas, tokens, permisos y decoradores.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Aplicación móvil
 
-## Get a fresh project
+app/: solo rutas de Expo Router.
+src/pantallas/: pantallas.
+src/componentes/: componentes reutilizables.
+src/api/: comunicación con el backend.
+src/contexto/: sesión del usuario.
+src/tipos/, src/utilidades/, src/hooks/, src/constantes/: tipos, funciones auxiliares, hooks y configuración.
 
-When you're ready, run:
+## Instalación
 
-```bash
-npm run reset-project
+### 1. Base de datos
+
+Ejecuta en MySQL los archivos `.sql` de la carpeta `base_datos`, en orden del `01` al `06`.
+
+### 2. Backend
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+copy .env.example .env
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Abre el archivo `backend\.env` y llena dos datos:
 
-### Other setup steps
+- `DB_CONTRASENA`: la contraseña que pusiste en el archivo `03_usuario_api.sql`.
+- `JWT_SECRETO`: el texto largo que apareció con el último comando.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### 3. Aplicación del celular
 
-## Learn more
+Si vas a crear el proyecto desde cero, usa la versión 57 de Expo:
 
-To learn more about developing your project with Expo, look at the following resources:
+```powershell
+npx create-expo-app@latest movil --template default@sdk-57
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Después borra las carpetas de ejemplo (`app`, `components`, `constants`, `hooks`, `scripts` y `src`) y copia en su lugar las carpetas `app` y `src` y los archivos `app.json`, `tsconfig.json` y `.env.example` de este proyecto.
 
-## Join the community
+Instala lo que necesita la app:
 
-Join our community of developers creating universal apps.
+```powershell
+cd movil
+npx expo install expo-secure-store expo-status-bar react-native-safe-area-context @react-native-community/datetimepicker
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Busca la dirección IP de tu computadora con `ipconfig`, en la línea "Dirección IPv4", y guárdala así (cambia `TU_IP` por tu dirección):
+
+```powershell
+Set-Content -Path .env -Value "EXPO_PUBLIC_API_URL=http://TU_IP:5000/api" -Encoding ascii
+```
+
+## Uso
+
+Abre **dos ventanas** de PowerShell.
+
+**Ventana 1: backend**
+
+```powershell
+cd geo-salon\backend
+.\venv\Scripts\Activate.ps1
+python run.py
+```
+
+Para comprobar que funciona, abre `http://TU_IP:5000/api/salud` en el navegador del celular. Debe decir `"conectada"`.
+
+**Ventana 2: aplicación**
+
+```powershell
+cd geo-salon\movil
+npx expo start -c
+```
+
+Abre Expo Go en el celular, entra con tu cuenta de Expo y escanea el código QR.
+
+## Cuentas para probar
+
+Todas usan la contraseña: **GeoSalon2026!**
+
+- `propietaria@geosalon.mx`: la dueña, puede usar todo.
+- `asistente@geosalon.mx`: la asistente.
+- `estilista@geosalon.mx`: estilista Sofía.
+- `estilista2@geosalon.mx`: estilista Valeria.
+- `inactivo@geosalon.mx`: cuenta desactivada, sirve para probar que no deja entrar.
+
+## Permisos por usuario
+
+- **Dueña:** citas, agenda, cotizaciones, inventario y alertas.
+- **Asistente:** citas, agenda, cotizaciones e inventario.
+- **Estilista:** solo ve su propia agenda y marca sus citas como realizadas.
+
+## Reglas
+
+- No se pueden hacer citas en días u horas que ya pasaron.
+- Una estilista no puede tener dos citas a la misma hora.
+- Las citas canceladas no se borran; solo cambian a "Cancelada".
+- El total de las cotizaciones lo calcula el sistema con los precios guardados.
+- No se puede sacar más producto del que hay.
+- Si alguien se equivoca de contraseña 5 veces, la cuenta se bloquea 15 minutos.
+- Después de 30 minutos sin usar la app, hay que volver a iniciar sesión.
