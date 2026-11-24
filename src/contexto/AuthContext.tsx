@@ -13,6 +13,8 @@ import { establecerToken, registrarManejadorSesionInvalida } from "@/api/cliente
 import type { Modulo, Usuario } from "@/tipos/auth";
 import { eliminarToken, guardarToken, obtenerToken } from "@/utilidades/almacenamiento";
 
+
+// Define los datos y funciones disponibles en el contexto de autenticación
 interface ValorAuth {
   usuario: Usuario | null;
   /** true mientras se revisa si había una sesión guardada al abrir la app */
@@ -25,13 +27,17 @@ interface ValorAuth {
   limpiarAviso: () => void;
 }
 
+
 const AuthContext = createContext<ValorAuth | undefined>(undefined);
 
+
+// Administra la sesión y los datos del usuario autenticado
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [restaurando, setRestaurando] = useState(true);
   const [avisoSesion, setAvisoSesion] = useState<string | null>(null);
 
+  // Elimina la sesión almacenada en el dispositivo
   const limpiarSesionLocal = useCallback(async () => {
     establecerToken(null);
     setUsuario(null);
@@ -78,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Inicia sesión y guarda el token recibido
   const iniciarSesion = useCallback(async (correo: string, contrasena: string) => {
     const sesion = await authApi.iniciarSesion(correo, contrasena);
     establecerToken(sesion.token);
@@ -86,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsuario(sesion.usuario);
   }, []);
 
+  // Cierra la sesión y elimina los datos almacenados
   const cerrarSesion = useCallback(async () => {
     try {
       await authApi.cerrarSesion();
@@ -96,13 +104,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [limpiarSesionLocal]);
 
+  // Comprueba si el usuario tiene acceso a un módulo
   const tieneModulo = useCallback(
     (modulo: Modulo) => usuario?.modulos.includes(modulo) ?? false,
     [usuario],
   );
 
+  // Elimina el aviso relacionado con la sesión
   const limpiarAviso = useCallback(() => setAvisoSesion(null), []);
 
+  // Agrupa los datos y funciones del contexto
   const valor = useMemo<ValorAuth>(
     () => ({
       usuario,
@@ -119,6 +130,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
 }
 
+
+// Permite acceder al contexto de autenticación
 export function useAuth(): ValorAuth {
   const contexto = useContext(AuthContext);
   if (!contexto) {

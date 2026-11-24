@@ -5,6 +5,8 @@ import { Pantalla } from "@/componentes/Pantalla";
 import { TarjetaModulo } from "@/componentes/TarjetaModulo";
 import { colores, tipografia } from "@/constantes/tema";
 
+
+// Define las opciones disponibles para gestionar el inventario
 const OPCIONES = [
   { titulo: "Registrar producto", descripcion: "Dar de alta un producto con su proveedor", ruta: "/inventario/registrar-producto" },
   { titulo: "Actualizar inventario", descripcion: "Registrar entradas y salidas de productos", ruta: "/inventario/movimiento" },
@@ -12,6 +14,8 @@ const OPCIONES = [
   { titulo: "Solicitud de reposición", descripcion: "Pedir productos con inventario bajo al proveedor", ruta: "/inventario/reposicion" },
 ];
 
+
+// Muestra las opciones disponibles del módulo de inventario
 export function PantallaInventario() {
   const router = useRouter();
 
@@ -30,6 +34,8 @@ export function PantallaInventario() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   texto: {
     fontSize: tipografia.cuerpo,

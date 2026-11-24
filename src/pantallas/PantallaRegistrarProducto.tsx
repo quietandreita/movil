@@ -15,6 +15,8 @@ import type { FormularioProducto } from "@/tipos/inventario";
 import { formatoMoneda } from "@/utilidades/formatos";
 import { hayErrores, validarProducto, type ErroresFormulario } from "@/utilidades/validaciones";
 
+
+// Define los valores iniciales del formulario
 const FORMULARIO_VACIO: FormularioProducto = {
   nombre: "",
   id_proveedor: null,
@@ -23,7 +25,10 @@ const FORMULARIO_VACIO: FormularioProducto = {
   stock_minimo: "",
 };
 
+
 /** CU-09 Registrar Producto (interfaz 6.2.9, ALG-08) */
+
+// Permite capturar y registrar un nuevo producto
 export function PantallaRegistrarProducto() {
   const router = useRouter();
   const proveedores = useConsulta(listarProveedores, []);
@@ -33,6 +38,7 @@ export function PantallaRegistrarProducto() {
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
+  // Comprueba si se ha capturado algún dato
   const capturado =
     formulario.nombre !== "" ||
     formulario.id_proveedor !== null ||
@@ -40,18 +46,21 @@ export function PantallaRegistrarProducto() {
     formulario.stock_inicial !== "" ||
     formulario.stock_minimo !== "";
 
+  // Actualiza un campo del formulario
   function cambiar<K extends keyof FormularioProducto>(campo: K, valor: FormularioProducto[K]) {
     setFormulario((actual) => ({ ...actual, [campo]: valor }));
     setErrores((actuales) => ({ ...actuales, [campo]: "" }));
     setErrorGeneral(null);
   }
 
+  // Restablece los valores del formulario
   function limpiar() {
     setFormulario(FORMULARIO_VACIO);
     setErrores({});
     setErrorGeneral(null);
   }
 
+  // Solicita confirmación antes de descartar los datos capturados
   function confirmarCancelar() {
     if (!capturado) {
       router.back();
@@ -63,6 +72,7 @@ export function PantallaRegistrarProducto() {
     ]);
   }
 
+  // Valida y registra el producto
   async function guardar() {
     setErrorGeneral(null);
     const erroresLocales = validarProducto(formulario);
@@ -185,6 +195,8 @@ export function PantallaRegistrarProducto() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   bloque: {
     gap: espacio.sm,

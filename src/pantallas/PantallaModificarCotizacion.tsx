@@ -24,6 +24,8 @@ import {
 } from "@/utilidades/validaciones";
 
 /** CU-07 Modificar Cotización (interfaz 6.2.7). Acepta ?id= para abrirla directamente. */
+
+// Permite buscar y modificar una cotización
 export function PantallaModificarCotizacion() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -41,6 +43,7 @@ export function PantallaModificarCotizacion() {
   const [exito, setExito] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
+  // Busca una cotización mediante su folio
   const cargar = useCallback(async (texto: string) => {
     setErrorBusqueda(null);
     setExito(null);
@@ -77,6 +80,7 @@ export function PantallaModificarCotizacion() {
     }
   }, [id, cargar]);
 
+  // Regresa al formulario de búsqueda
   function volverABusqueda() {
     setCotizacion(null);
     setRenglones([]);
@@ -85,6 +89,7 @@ export function PantallaModificarCotizacion() {
     setErrorGeneral(null);
   }
 
+  // Solicita confirmación antes de descartar los cambios
   function confirmarDescartar() {
     Alert.alert("Cancelar edición", "¿Deseas descartar los cambios realizados?", [
       { text: "Seguir editando", style: "cancel" },
@@ -92,6 +97,7 @@ export function PantallaModificarCotizacion() {
     ]);
   }
 
+  // Valida y guarda los cambios de la cotización
   async function guardar() {
     if (!cotizacion) {
       return;
@@ -124,6 +130,7 @@ export function PantallaModificarCotizacion() {
     }
   }
 
+  // Muestra el formulario para buscar una cotización
   if (!cotizacion) {
     return (
       <Pantalla>
@@ -192,6 +199,7 @@ export function PantallaModificarCotizacion() {
   );
 }
 
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   encabezado: {
     backgroundColor: colores.primarioClaro,

@@ -11,11 +11,15 @@ import { TarjetaAlerta } from "@/componentes/TarjetaAlerta";
 import { colores, espacio, tipografia } from "@/constantes/tema";
 import { useConsulta } from "@/hooks/useConsulta";
 
+
 /** HU-22 Alertas de inventario bajo (interfaz 6.2.14). Solo para la propietaria. */
+
+// Muestra el historial de alertas relacionadas con el inventario
 export function PantallaAlertasInventario() {
   const router = useRouter();
   const { datos: alertas, cargando, error, recargar } = useConsulta(listarAlertasInventario, []);
 
+  // Cuenta las alertas de productos que continúan con inventario bajo
   const activas = (alertas ?? []).filter((alerta) => alerta.sigue_bajo).length;
 
   return (
@@ -60,6 +64,8 @@ export function PantallaAlertasInventario() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   subtitulo: {
     marginTop: espacio.sm,

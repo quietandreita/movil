@@ -22,7 +22,10 @@ import {
   type ErroresFormulario,
 } from "@/utilidades/validaciones";
 
+
 /** CU-06 Generar Cotización (interfaz 6.2.6) */
+
+// Permite capturar y generar una nueva cotización
 export function PantallaGenerarCotizacion() {
   const router = useRouter();
   const clientes = useConsulta(() => listarClientes(), []);
@@ -35,6 +38,7 @@ export function PantallaGenerarCotizacion() {
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
+  // Restablece los valores del formulario
   function reiniciar() {
     setIdCliente(null);
     setRenglones([]);
@@ -43,6 +47,7 @@ export function PantallaGenerarCotizacion() {
     setErrorGeneral(null);
   }
 
+  // Solicita confirmación antes de descartar la cotización
   function confirmarCancelar() {
     if (idCliente === null && renglones.length === 0) {
       router.back();
@@ -54,6 +59,7 @@ export function PantallaGenerarCotizacion() {
     ]);
   }
 
+  // Valida los datos y genera la cotización
   async function generar() {
     setErrorGeneral(null);
     const erroresLocales = validarCotizacion(idCliente, renglones, observaciones, true);
@@ -87,6 +93,7 @@ export function PantallaGenerarCotizacion() {
     }
   }
 
+  // Obtiene el primer error encontrado al cargar los catálogos
   const errorCatalogos = clientes.error ?? servicios.error;
 
   return (
@@ -157,6 +164,8 @@ export function PantallaGenerarCotizacion() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   bloque: {
     gap: espacio.sm,

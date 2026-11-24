@@ -9,11 +9,14 @@ import { colores, espacio, radio, tipografia } from "@/constantes/tema";
 import { useAuth } from "@/contexto/AuthContext";
 import { INFO_MODULOS, ORDEN_MODULOS } from "@/utilidades/modulos";
 
+
+// Muestra el menú principal según los módulos disponibles para el usuario
 export function PantallaMenu() {
   const router = useRouter();
   const { usuario, tieneModulo, cerrarSesion } = useAuth();
   const [cerrando, setCerrando] = useState(false);
 
+  // Evita mostrar el menú cuando no existe un usuario autenticado
   if (!usuario) {
     return null;
   }
@@ -21,6 +24,7 @@ export function PantallaMenu() {
   // Solo se muestran los módulos autorizados para el rol del usuario autenticado
   const modulosVisibles = ORDEN_MODULOS.filter((modulo) => tieneModulo(modulo));
 
+  // Solicita confirmación antes de cerrar la sesión
   function confirmarCierre() {
     Alert.alert("Cerrar sesión", "¿Deseas cerrar tu sesión?", [
       { text: "Cancelar", style: "cancel" },
@@ -71,6 +75,8 @@ export function PantallaMenu() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   bienvenida: {
     backgroundColor: colores.primario,

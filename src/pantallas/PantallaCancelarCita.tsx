@@ -14,7 +14,10 @@ import type { Cita } from "@/tipos/citas";
 import { formatoFechaLarga } from "@/utilidades/fechas";
 import { MAX_MOTIVO } from "@/utilidades/validaciones";
 
+
 /** CU-04 Cancelar Cita (interfaz 6.2.4). La cita no se elimina: cambia a estado Cancelada. */
+
+// Permite seleccionar y cancelar una cita
 export function PantallaCancelarCita() {
   const [cita, setCita] = useState<Cita | null>(null);
   const [motivo, setMotivo] = useState("");
@@ -22,6 +25,7 @@ export function PantallaCancelarCita() {
   const [exito, setExito] = useState<string | null>(null);
   const [cancelando, setCancelando] = useState(false);
 
+  // Guarda la cita seleccionada y limpia los valores anteriores
   function seleccionar(citaElegida: Cita) {
     setCita(citaElegida);
     setMotivo("");
@@ -29,6 +33,7 @@ export function PantallaCancelarCita() {
     setExito(null);
   }
 
+  // Realiza la cancelación de la cita seleccionada
   async function ejecutarCancelacion(citaACancelar: Cita) {
     setCancelando(true);
     setError(null);
@@ -43,6 +48,7 @@ export function PantallaCancelarCita() {
     }
   }
 
+  // Solicita confirmación antes de cancelar la cita
   function confirmar() {
     if (!cita) {
       return;
@@ -57,6 +63,7 @@ export function PantallaCancelarCita() {
     );
   }
 
+  // Muestra el buscador cuando no hay una cita seleccionada
   if (!cita) {
     return (
       <Pantalla>
@@ -94,6 +101,8 @@ export function PantallaCancelarCita() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   botones: {
     gap: espacio.md,

@@ -17,10 +17,15 @@ import { useAuth } from "@/contexto/AuthContext";
 import { useConsulta } from "@/hooks/useConsulta";
 import { formatoFechaLarga, hoyISO } from "@/utilidades/fechas";
 
+
+// Representa la opción para mostrar todas las estilistas
 const TODAS_LAS_ESTILISTAS = 0;
+
 
 /** CU-05 Consultar Agenda (interfaz 6.2.5). Inicia en la fecha actual.
  *  La estilista ve solo sus citas; propietaria y asistente pueden filtrar por estilista. */
+
+// Muestra y permite consultar las citas de la agenda
 export function PantallaAgenda() {
   const router = useRouter();
   const { usuario } = useAuth();
@@ -29,10 +34,13 @@ export function PantallaAgenda() {
   const [fecha, setFecha] = useState(hoyISO);
   const [idEstilista, setIdEstilista] = useState(TODAS_LAS_ESTILISTAS);
 
+  // Consulta las estilistas cuando el usuario puede utilizar el filtro
   const estilistas = useConsulta(
     () => (esEstilista ? Promise.resolve([]) : listarEstilistas()),
     [esEstilista],
   );
+
+  // Consulta las citas de la fecha y estilista seleccionadas
   const { datos: citas, cargando, error, recargar } = useConsulta(
     () => obtenerAgenda(fecha, esEstilista ? null : idEstilista),
     [fecha, idEstilista, esEstilista],
@@ -95,6 +103,8 @@ export function PantallaAgenda() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   encabezadoLista: {
     marginTop: espacio.sm,

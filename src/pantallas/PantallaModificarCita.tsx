@@ -15,6 +15,8 @@ import { useDisponibilidad } from "@/hooks/useDisponibilidad";
 import type { Cita, FormularioCita } from "@/tipos/citas";
 import { hayErrores, validarCita, type ErroresFormulario } from "@/utilidades/validaciones";
 
+
+// Obtiene los valores del formulario a partir de una cita
 function formularioDesdeCita(cita: Cita): FormularioCita {
   return {
     id_cliente: cita.id_cliente,
@@ -26,7 +28,10 @@ function formularioDesdeCita(cita: Cita): FormularioCita {
   };
 }
 
+
 /** CU-03 Modificar Cita (interfaz 6.2.3) */
+
+// Permite seleccionar y modificar una cita
 export function PantallaModificarCita() {
   const servicios = useConsulta(listarServicios, []);
   const estilistas = useConsulta(listarEstilistas, []);
@@ -46,6 +51,7 @@ export function PantallaModificarCita() {
     cita?.id_cita,
   );
 
+  // Guarda la cita seleccionada y carga sus datos en el formulario
   function seleccionar(citaElegida: Cita) {
     setCita(citaElegida);
     setFormulario(formularioDesdeCita(citaElegida));
@@ -54,6 +60,7 @@ export function PantallaModificarCita() {
     setExito(null);
   }
 
+  // Regresa a la búsqueda de citas
   function volverABusqueda() {
     setCita(null);
     setFormulario(null);
@@ -61,12 +68,14 @@ export function PantallaModificarCita() {
     setErrorGeneral(null);
   }
 
+  // Actualiza un campo del formulario
   function cambiar<K extends keyof FormularioCita>(campo: K, valor: FormularioCita[K]) {
     setFormulario((actual) => (actual ? { ...actual, [campo]: valor } : actual));
     setErrores((actuales) => ({ ...actuales, [campo]: "" }));
     setErrorGeneral(null);
   }
 
+  // Solicita confirmación antes de descartar los cambios
   function confirmarDescartar() {
     Alert.alert("Cancelar edición", "¿Deseas descartar los cambios realizados?", [
       { text: "Seguir editando", style: "cancel" },
@@ -74,6 +83,7 @@ export function PantallaModificarCita() {
     ]);
   }
 
+  // Valida y guarda los cambios de la cita
   async function guardar() {
     if (!cita || !formulario) {
       return;
@@ -110,6 +120,7 @@ export function PantallaModificarCita() {
     }
   }
 
+  // Muestra el buscador cuando no hay una cita seleccionada
   if (!cita || !formulario) {
     return (
       <Pantalla>
@@ -156,6 +167,8 @@ export function PantallaModificarCita() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   encabezado: {
     backgroundColor: colores.primarioClaro,

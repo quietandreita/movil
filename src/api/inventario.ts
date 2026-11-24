@@ -9,11 +9,15 @@ import type {
 
 import { api } from "./cliente";
 
+
+// Obtiene la lista de proveedores
 export async function listarProveedores(): Promise<Proveedor[]> {
   const { datos } = await api.get<Proveedor[]>("/proveedores");
   return datos;
 }
 
+
+// Consulta los productos y permite filtrar por nombre y proveedor
 export async function consultarProductos(nombre?: string, idProveedor?: number | null): Promise<Producto[]> {
   const { datos } = await api.get<Producto[]>("/productos", {
     nombre: nombre?.trim(),
@@ -22,6 +26,8 @@ export async function consultarProductos(nombre?: string, idProveedor?: number |
   return datos;
 }
 
+
+// Registra un nuevo producto
 export async function registrarProducto(datos: {
   nombre: string;
   id_proveedor: number;
@@ -32,6 +38,8 @@ export async function registrarProducto(datos: {
   return api.post<ResultadoProducto>("/productos", datos);
 }
 
+
+// Registra un movimiento de inventario
 export async function registrarMovimiento(datos: {
   id_producto: number;
   tipo_movimiento: TipoMovimiento;
@@ -41,6 +49,8 @@ export async function registrarMovimiento(datos: {
   return api.post<ResultadoMovimiento>("/inventario/movimientos", datos);
 }
 
+
+// Genera una solicitud de reposición
 export async function generarSolicitudReposicion(datos: {
   id_producto: number;
   id_proveedor: number;

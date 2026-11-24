@@ -14,14 +14,21 @@ import { TarjetaProducto } from "@/componentes/TarjetaProducto";
 import { colores, espacio, tipografia } from "@/constantes/tema";
 import { useConsulta } from "@/hooks/useConsulta";
 
+
+// Representa la opción para consultar todos los proveedores
 const TODOS_LOS_PROVEEDORES = 0;
 
+
+// Define los filtros disponibles para consultar productos
 interface Filtros {
   nombre: string;
   idProveedor: number;
 }
 
+
 /** CU-11 Consultar Inventario (interfaz 6.2.11) */
+
+// Permite consultar el inventario utilizando filtros
 export function PantallaConsultarInventario() {
   const router = useRouter();
   const proveedores = useConsulta(listarProveedores, []);
@@ -30,11 +37,13 @@ export function PantallaConsultarInventario() {
   // Los filtros se aplican al presionar Buscar; al volver a la pantalla la lista se actualiza
   const [aplicados, setAplicados] = useState<Filtros>({ ...filtros });
 
+  // Consulta los productos utilizando los filtros aplicados
   const { datos: productos, cargando, error, recargar } = useConsulta(
     () => consultarProductos(aplicados.nombre, aplicados.idProveedor),
     [aplicados],
   );
 
+  // Cuenta los productos que tienen inventario bajo
   const conInventarioBajo = (productos ?? []).filter((producto) => producto.inventario_bajo).length;
 
   return (
@@ -105,6 +114,8 @@ export function PantallaConsultarInventario() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   resumen: {
     marginTop: espacio.sm,

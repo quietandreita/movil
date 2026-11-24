@@ -1,4 +1,6 @@
+// Define los posibles estados de una cotización
 export type EstadoCotizacion = "Pendiente" | "Aceptada" | "Rechazada";
+
 
 /** Cotización como aparece en el historial */
 export interface CotizacionResumen {
@@ -14,6 +16,8 @@ export interface CotizacionResumen {
   num_servicios: number;
 }
 
+
+// Define los datos de un servicio dentro de una cotización
 export interface DetalleCotizacion {
   id_detalle: number;
   id_servicio: number;
@@ -23,10 +27,12 @@ export interface DetalleCotizacion {
   subtotal: number;
 }
 
+
 /** Cotización completa, con sus servicios */
 export interface Cotizacion extends CotizacionResumen {
   detalles: DetalleCotizacion[];
 }
+
 
 /** Renglón editable en Generar / Modificar (el precio lo pone el servidor) */
 export interface RenglonFormulario {
@@ -34,6 +40,8 @@ export interface RenglonFormulario {
   cantidad: number;
 }
 
+
+// Define los filtros disponibles para consultar el historial
 export interface FiltrosHistorial {
   busqueda: string;
   fecha_inicio: string | null;

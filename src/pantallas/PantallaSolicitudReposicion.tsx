@@ -19,6 +19,8 @@ import { hayErrores, validarReposicion, type ErroresFormulario } from "@/utilida
 
 /** CU-12 Generar Solicitud de Reposición (interfaz 6.2.12, ALG-11).
  *  Acepta ?id_producto= para llegar con el producto ya elegido (desde alertas o consulta). */
+
+// Permite generar una solicitud para un producto con inventario bajo
 export function PantallaSolicitudReposicion() {
   const router = useRouter();
   const { id_producto: idParametro } = useLocalSearchParams<{ id_producto?: string }>();
@@ -34,6 +36,7 @@ export function PantallaSolicitudReposicion() {
   const disponibles = (productos.datos ?? []).filter((producto) => producto.inventario_bajo);
   const seleccionado = disponibles.find((producto) => producto.id_producto === idProducto);
 
+  // Selecciona el producto recibido mediante la ruta
   useEffect(() => {
     const id = Number(idParametro);
     if (Number.isInteger(id) && id > 0) {
@@ -44,6 +47,7 @@ export function PantallaSolicitudReposicion() {
   const parametroSinInventarioBajo =
     idProducto !== null && productos.datos !== null && !seleccionado;
 
+  // Valida los datos y genera la solicitud
   async function generar() {
     setErrorGeneral(null);
     const erroresLocales = validarReposicion(seleccionado ? idProducto : null, cantidad);
@@ -84,6 +88,7 @@ export function PantallaSolicitudReposicion() {
     }
   }
 
+  // Muestra un aviso cuando no existen productos disponibles
   if (productos.datos && disponibles.length === 0) {
     return (
       <Pantalla>
@@ -180,6 +185,8 @@ export function PantallaSolicitudReposicion() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   bloque: {
     gap: espacio.sm,

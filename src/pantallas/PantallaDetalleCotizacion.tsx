@@ -10,13 +10,17 @@ import { ResumenCotizacion } from "@/componentes/ResumenCotizacion";
 import { espacio } from "@/constantes/tema";
 import { useConsulta } from "@/hooks/useConsulta";
 
+
 /** Detalle completo de una cotización seleccionada en el historial. */
+
+// Muestra la información completa de una cotización
 export function PantallaDetalleCotizacion() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const idCotizacion = Number(id);
   const idValido = Number.isInteger(idCotizacion) && idCotizacion > 0;
 
+  // Consulta la cotización mediante su identificador
   const { datos: cotizacion, cargando, error, recargar } = useConsulta(
     () => (idValido ? obtenerCotizacion(idCotizacion) : Promise.reject(new Error("Folio inválido"))),
     [idCotizacion],
@@ -47,6 +51,8 @@ export function PantallaDetalleCotizacion() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   bloque: {
     gap: espacio.md,

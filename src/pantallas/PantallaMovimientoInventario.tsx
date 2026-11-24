@@ -21,9 +21,14 @@ import {
   type ErroresFormulario,
 } from "@/utilidades/validaciones";
 
+
+// Define los tipos de movimiento disponibles
 const TIPOS: readonly TipoMovimiento[] = ["Entrada", "Salida"];
 
+
 /** CU-10 Actualizar Inventario (interfaz 6.2.10, ALG-09 y ALG-10) */
+
+// Permite registrar entradas y salidas de inventario
 export function PantallaMovimientoInventario() {
   const router = useRouter();
   const productos = useConsulta(() => consultarProductos(), []);
@@ -40,10 +45,12 @@ export function PantallaMovimientoInventario() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
+  // Obtiene el producto seleccionado
   const seleccionado = (productos.datos ?? []).find(
     (producto) => producto.id_producto === formulario.id_producto,
   );
 
+  // Actualiza un campo del formulario
   function cambiar<K extends keyof FormularioMovimiento>(campo: K, valor: FormularioMovimiento[K]) {
     setFormulario((actual) => ({ ...actual, [campo]: valor }));
     setErrores((actuales) => ({ ...actuales, [campo]: "" }));
@@ -52,6 +59,7 @@ export function PantallaMovimientoInventario() {
     setAviso(null);
   }
 
+  // Solicita confirmación antes de descartar el movimiento
   function confirmarCancelar() {
     if (formulario.cantidad === "" && formulario.observaciones === "") {
       router.back();
@@ -63,6 +71,7 @@ export function PantallaMovimientoInventario() {
     ]);
   }
 
+  // Valida y registra el movimiento de inventario
   async function guardar() {
     setErrorGeneral(null);
     setExito(null);
@@ -144,7 +153,7 @@ export function PantallaMovimientoInventario() {
         value={formulario.cantidad}
         onChangeText={(texto) => cambiar("cantidad", texto.replace(/\D/g, ""))}
         placeholder="0"
-        keyboardType="number-pad"
+        keyboardType="numeric"
         maxLength={6}
         editable={!guardando}
         error={errores.cantidad || undefined}
@@ -171,6 +180,8 @@ export function PantallaMovimientoInventario() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   bloque: {
     gap: espacio.sm,

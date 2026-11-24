@@ -2,11 +2,14 @@ import { API_URL, TIEMPO_ESPERA_MS } from "@/constantes/config";
 import type { RespuestaAPI, ResultadoPeticion } from "@/tipos/api";
 import { guardarToken } from "@/utilidades/almacenamiento";
 
+
+// Representa los errores recibidos desde la API
 export class ErrorApi extends Error {
   estado: number;
   codigo: string;
   detalles?: Record<string, string>;
 
+  // Guarda la información relacionada con el error
   constructor(mensaje: string, estado: number, codigo: string, detalles?: Record<string, string>) {
     super(mensaje);
     this.name = "ErrorApi";
@@ -16,27 +19,37 @@ export class ErrorApi extends Error {
   }
 }
 
+
+// Define los métodos y parámetros permitidos en las peticiones
 type Metodo = "GET" | "POST" | "PUT" | "PATCH";
 type Parametros = Record<string, string | number | undefined | null>;
 
+
+// Define las opciones disponibles para realizar una petición
 interface OpcionesPeticion {
   metodo?: Metodo;
   cuerpo?: unknown;
   parametros?: Parametros;
 }
 
+
 let tokenActual: string | null = null;
 let alInvalidarSesion: ((mensaje: string) => void) | null = null;
 
+
+// Establece el token utilizado en las peticiones
 export function establecerToken(token: string | null): void {
   tokenActual = token;
 }
+
 
 /** El contexto de autenticación se registra aquí para enterarse cuando el servidor rechaza la sesión. */
 export function registrarManejadorSesionInvalida(manejador: ((mensaje: string) => void) | null): void {
   alInvalidarSesion = manejador;
 }
 
+
+// Construye la dirección de la petición con sus parámetros
 function construirUrl(ruta: string, parametros?: Parametros): string {
   const consulta = Object.entries(parametros ?? {})
     .filter(([, valor]) => valor !== undefined && valor !== null && `${valor}`.trim() !== "")
@@ -45,6 +58,8 @@ function construirUrl(ruta: string, parametros?: Parametros): string {
   return `${API_URL}${ruta}${consulta ? `?${consulta}` : ""}`;
 }
 
+
+// Realiza una petición al servidor y procesa su respuesta
 async function peticion<T>(ruta: string, opciones: OpcionesPeticion = {}): Promise<ResultadoPeticion<T>> {
   if (!API_URL) {
     throw new ErrorApi(
@@ -54,6 +69,7 @@ async function peticion<T>(ruta: string, opciones: OpcionesPeticion = {}): Promi
     );
   }
 
+  // Prepara los encabezados necesarios para la petición
   const encabezados: Record<string, string> = { Accept: "application/json" };
   if (opciones.cuerpo !== undefined) {
     encabezados["Content-Type"] = "application/json";
@@ -63,6 +79,7 @@ async function peticion<T>(ruta: string, opciones: OpcionesPeticion = {}): Promi
     encabezados.Authorization = `Bearer ${tokenEnviado}`;
   }
 
+  // Controla el tiempo máximo de espera de la petición
   const controlador = new AbortController();
   const temporizador = setTimeout(() => controlador.abort(), TIEMPO_ESPERA_MS);
 
@@ -91,6 +108,7 @@ async function peticion<T>(ruta: string, opciones: OpcionesPeticion = {}): Promi
     guardarToken(tokenRenovado).catch(() => undefined);
   }
 
+  // Convierte la respuesta recibida en datos utilizables
   let cuerpo: RespuestaAPI<T> | null = null;
   try {
     cuerpo = (await respuesta.json()) as RespuestaAPI<T>;
@@ -98,6 +116,7 @@ async function peticion<T>(ruta: string, opciones: OpcionesPeticion = {}): Promi
     cuerpo = null;
   }
 
+  // Comprueba si el servidor devolvió un error
   if (!respuesta.ok || !cuerpo || cuerpo.ok === false) {
     const error =
       cuerpo && cuerpo.ok === false
@@ -114,6 +133,8 @@ async function peticion<T>(ruta: string, opciones: OpcionesPeticion = {}): Promi
   return { datos: cuerpo.datos, mensaje: cuerpo.mensaje };
 }
 
+
+// Define los métodos disponibles para comunicarse con la API
 export const api = {
   get: <T>(ruta: string, parametros?: Parametros) => peticion<T>(ruta, { metodo: "GET", parametros }),
   post: <T>(ruta: string, cuerpo?: unknown) => peticion<T>(ruta, { metodo: "POST", cuerpo: cuerpo ?? {} }),
@@ -121,6 +142,8 @@ export const api = {
   patch: <T>(ruta: string, cuerpo?: unknown) => peticion<T>(ruta, { metodo: "PATCH", cuerpo: cuerpo ?? {} }),
 };
 
+
+// Obtiene un mensaje sencillo a partir de un error
 export function mensajeDeError(error: unknown): string {
   if (error instanceof ErrorApi) {
     return error.message;

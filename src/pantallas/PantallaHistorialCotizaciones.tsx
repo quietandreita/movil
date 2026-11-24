@@ -16,9 +16,14 @@ import { useConsulta } from "@/hooks/useConsulta";
 import type { FiltrosHistorial } from "@/tipos/cotizaciones";
 import { hayErrores, validarRangoFechas, type ErroresFormulario } from "@/utilidades/validaciones";
 
+
+// Define los valores iniciales de los filtros
 const SIN_FILTROS: FiltrosHistorial = { busqueda: "", fecha_inicio: null, fecha_fin: null };
 
+
 /** CU-08 Consultar Historial de Cotizaciones (interfaz 6.2.8) */
+
+// Permite consultar el historial de cotizaciones mediante filtros
 export function PantallaHistorialCotizaciones() {
   const router = useRouter();
   const [filtros, setFiltros] = useState<FiltrosHistorial>(SIN_FILTROS);
@@ -26,11 +31,13 @@ export function PantallaHistorialCotizaciones() {
   const [aplicados, setAplicados] = useState<FiltrosHistorial>(SIN_FILTROS);
   const [errores, setErrores] = useState<ErroresFormulario>({});
 
+  // Consulta las cotizaciones utilizando los filtros aplicados
   const { datos: resultados, cargando, error, recargar } = useConsulta(
     () => buscarCotizaciones(aplicados),
     [aplicados],
   );
 
+  // Valida y aplica los filtros de búsqueda
   function buscar() {
     const erroresLocales = validarRangoFechas(filtros.fecha_inicio, filtros.fecha_fin);
     setErrores(erroresLocales);
@@ -40,6 +47,7 @@ export function PantallaHistorialCotizaciones() {
     setAplicados({ ...filtros });
   }
 
+  // Restablece todos los filtros
   function limpiar() {
     setFiltros(SIN_FILTROS);
     setErrores({});
@@ -110,6 +118,8 @@ export function PantallaHistorialCotizaciones() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   botones: {
     flexDirection: "row",

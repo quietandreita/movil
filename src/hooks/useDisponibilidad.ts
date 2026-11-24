@@ -3,14 +3,21 @@ import { useEffect, useState } from "react";
 import { verificarDisponibilidad } from "@/api/citas";
 import { mensajeDeError } from "@/api/cliente";
 
+
+// Define los posibles estados de disponibilidad
 export type EstadoDisponibilidad = "inactivo" | "verificando" | "disponible" | "ocupado" | "error";
 
+
+// Define el resultado de la consulta de disponibilidad
 export interface Disponibilidad {
   estado: EstadoDisponibilidad;
   mensaje: string | null;
 }
 
+
 /** ALG-05 (por estilista): consulta la disponibilidad cada vez que cambian estilista, fecha u hora. */
+
+// Consulta la disponibilidad de la estilista seleccionada
 export function useDisponibilidad(
   idEstilista: number | null,
   fecha: string | null,
@@ -19,6 +26,7 @@ export function useDisponibilidad(
 ): Disponibilidad {
   const [resultado, setResultado] = useState<Disponibilidad>({ estado: "inactivo", mensaje: null });
 
+  // Realiza una nueva consulta cuando cambian los datos del horario
   useEffect(() => {
     if (!idEstilista || !fecha || !hora) {
       setResultado({ estado: "inactivo", mensaje: null });

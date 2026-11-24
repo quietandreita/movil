@@ -17,6 +17,8 @@ import type { FormularioCita } from "@/tipos/citas";
 import { formatoFechaLarga } from "@/utilidades/fechas";
 import { hayErrores, validarCita, type ErroresFormulario } from "@/utilidades/validaciones";
 
+
+// Define los valores iniciales del formulario
 const FORMULARIO_VACIO: FormularioCita = {
   id_cliente: null,
   id_servicio: null,
@@ -26,7 +28,10 @@ const FORMULARIO_VACIO: FormularioCita = {
   observaciones: "",
 };
 
+
 /** CU-02 Registrar Cita (interfaz 6.2.2) */
+
+// Permite capturar y registrar una nueva cita
 export function PantallaRegistrarCita() {
   const router = useRouter();
   const clientes = useConsulta(() => listarClientes(), []);
@@ -38,14 +43,17 @@ export function PantallaRegistrarCita() {
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
+  // Consulta la disponibilidad según la estilista y el horario
   const disponibilidad = useDisponibilidad(formulario.id_estilista, formulario.fecha, formulario.hora);
 
+  // Actualiza un campo del formulario
   function cambiar<K extends keyof FormularioCita>(campo: K, valor: FormularioCita[K]) {
     setFormulario((actual) => ({ ...actual, [campo]: valor }));
     setErrores((actuales) => ({ ...actuales, [campo]: "" }));
     setErrorGeneral(null);
   }
 
+  // Valida los datos y registra la cita
   async function guardar() {
     setErrorGeneral(null);
     const erroresLocales = validarCita(formulario, true);
@@ -86,6 +94,7 @@ export function PantallaRegistrarCita() {
     }
   }
 
+  // Obtiene el primer error encontrado al cargar los catálogos
   const errorCatalogos = clientes.error ?? servicios.error ?? estilistas.error;
 
   return (
@@ -148,6 +157,8 @@ export function PantallaRegistrarCita() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   bloque: {
     gap: espacio.sm,

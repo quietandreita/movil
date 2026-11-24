@@ -4,8 +4,8 @@ import type { FormularioMovimiento, FormularioProducto } from "@/tipos/inventari
 
 import { esFechaPasada, esHoraPasada } from "./fechas";
 
-// Mismas reglas que el backend: se validan aquí para avisar antes de enviar,
-// y el servidor las vuelve a validar siempre.
+
+// Define las mismas reglas de validación utilizadas por el backend
 const PATRON_CORREO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export const MAX_OBSERVACIONES = 500;
@@ -18,12 +18,18 @@ export const MAX_OBSERVACIONES_INVENTARIO = 300;
 const PATRON_ENTERO = /^\d+$/;
 const PATRON_IMPORTE = /^\d+(\.\d{1,2})?$/;
 
+
+// Define los errores relacionados con cada campo
 export type ErroresFormulario = Record<string, string>;
 
+
+// Comprueba si el correo tiene un formato válido
 export function esCorreoValido(correo: string): boolean {
   return PATRON_CORREO.test(correo.trim());
 }
 
+
+// Valida los datos necesarios para iniciar sesión
 export function validarLogin(correo: string, contrasena: string): ErroresFormulario {
   const errores: ErroresFormulario = {};
 
@@ -40,7 +46,8 @@ export function validarLogin(correo: string, contrasena: string): ErroresFormula
   return errores;
 }
 
-/** ENT-02 / ENT-03 (más la estilista asignada). Las claves coinciden con los campos que devuelve el backend. */
+
+// Valida los datos utilizados para registrar o modificar una cita
 export function validarCita(formulario: FormularioCita, requiereCliente: boolean): ErroresFormulario {
   const errores: ErroresFormulario = {};
 
@@ -70,7 +77,8 @@ export function validarCita(formulario: FormularioCita, requiereCliente: boolean
   return errores;
 }
 
-/** ENT-05 / ENT-06: al menos un servicio y cantidades mayores a cero. */
+
+// Valida los datos utilizados para generar o modificar una cotización
 export function validarCotizacion(
   idCliente: number | null,
   renglones: RenglonFormulario[],
@@ -99,7 +107,8 @@ export function validarCotizacion(
   return errores;
 }
 
-/** Historial: la fecha final no puede ser anterior a la inicial. */
+
+// Valida que la fecha final no sea anterior a la inicial
 export function validarRangoFechas(inicio: string | null, fin: string | null): ErroresFormulario {
   if (inicio && fin && inicio > fin) {
     return { fecha_fin: "La fecha final no puede ser anterior a la fecha inicial." };
@@ -107,7 +116,8 @@ export function validarRangoFechas(inicio: string | null, fin: string | null): E
   return {};
 }
 
-/** ALG-08: nombre, proveedor, precio válido y existencias no negativas. */
+
+// Valida los datos necesarios para registrar un producto
 export function validarProducto(formulario: FormularioProducto): ErroresFormulario {
   const errores: ErroresFormulario = {};
 
@@ -129,6 +139,7 @@ export function validarProducto(formulario: FormularioProducto): ErroresFormular
     errores.precio = "El precio debe ser mayor a cero.";
   }
 
+  // Valida el stock inicial y el stock mínimo
   const validarExistencia = (campo: "stock_inicial" | "stock_minimo", etiqueta: string) => {
     const valor = formulario[campo].trim();
     if (valor === "") {
@@ -145,7 +156,8 @@ export function validarProducto(formulario: FormularioProducto): ErroresFormular
   return errores;
 }
 
-/** ALG-09: cantidad mayor a cero y sin dejar existencias negativas. */
+
+// Valida los datos necesarios para registrar un movimiento
 export function validarMovimiento(
   formulario: FormularioMovimiento,
   stockActual: number | null,
@@ -176,7 +188,8 @@ export function validarMovimiento(
   return errores;
 }
 
-/** Solicitud de reposición: producto y cantidad mayor a cero. */
+
+// Valida los datos necesarios para solicitar una reposición
 export function validarReposicion(idProducto: number | null, cantidad: string): ErroresFormulario {
   const errores: ErroresFormulario = {};
   if (idProducto === null) {
@@ -193,6 +206,8 @@ export function validarReposicion(idProducto: number | null, cantidad: string): 
   return errores;
 }
 
+
+// Comprueba si existen errores en el formulario
 export function hayErrores(errores: ErroresFormulario): boolean {
   return Object.values(errores).some((mensaje) => mensaje !== "");
 }

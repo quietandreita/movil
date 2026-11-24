@@ -1,13 +1,16 @@
 import type { Modulo } from "@/tipos/auth";
 
-// Solo datos de presentación. QUÉ módulos ve cada usuario lo decide el backend
-// (campo "modulos" del usuario autenticado).
+
+// Solo datos de presentación, QUÉ módulos ve cada usuario lo decide el backend
+// campo modulos del usuario autenticado
 export interface InfoModulo {
   titulo: string;
   descripcion: string;
   ruta: string;
 }
 
+
+// Define la información que se muestra para cada módulo
 export const INFO_MODULOS: Record<Modulo, InfoModulo> = {
   citas: {
     titulo: "Gestión de citas",
@@ -36,8 +39,12 @@ export const INFO_MODULOS: Record<Modulo, InfoModulo> = {
   },
 };
 
+
+// Define el orden en el que se muestran los módulos
 export const ORDEN_MODULOS: Modulo[] = ["citas", "agenda", "cotizaciones", "inventario", "notificaciones"];
 
+
+// Comprueba si un valor corresponde a un módulo válido
 export function esModulo(valor: string | undefined): valor is Modulo {
   return valor !== undefined && (ORDEN_MODULOS as string[]).includes(valor);
 }

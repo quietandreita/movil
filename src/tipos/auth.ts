@@ -1,7 +1,12 @@
+// Define los roles disponibles para los usuarios
 export type Rol = "Propietaria" | "Asistente" | "Estilista";
 
+
+// Define los módulos disponibles en el sistema
 export type Modulo = "citas" | "agenda" | "cotizaciones" | "inventario" | "notificaciones";
 
+
+// Define los datos de un usuario
 export interface Usuario {
   id_usuario: number;
   nombre: string;
@@ -11,6 +16,8 @@ export interface Usuario {
   modulos: Modulo[];
 }
 
+
+// Define los datos recibidos al iniciar sesión
 export interface SesionIniciada {
   token: string;
   expira_en_minutos: number;

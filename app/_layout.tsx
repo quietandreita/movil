@@ -4,6 +4,8 @@ import { StatusBar } from "expo-status-bar";
 import { Cargando } from "@/componentes/Cargando";
 import { AuthProvider, useAuth } from "@/contexto/AuthContext";
 
+
+// Controla la navegación principal según el estado de la sesión
 function NavegacionRaiz() {
   const { restaurando } = useAuth();
 
@@ -15,6 +17,8 @@ function NavegacionRaiz() {
   return <Stack screenOptions={{ headerShown: false }} />;
 }
 
+
+// Define la estructura principal de la aplicación
 export default function RootLayout() {
   return (
     <AuthProvider>

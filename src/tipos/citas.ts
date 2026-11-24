@@ -1,5 +1,8 @@
+// Define los posibles estados de una cita
 export type EstadoCita = "Programada" | "Completada" | "Cancelada";
 
+
+// Define los datos de una cita
 export interface Cita {
   id_cita: number;
   /** AAAA-MM-DD */
@@ -21,6 +24,8 @@ export interface Cita {
   registrada_por: string;
 }
 
+
+// Define los valores utilizados en el formulario de una cita
 /** Valores del formulario de cita (registrar y modificar) */
 export interface FormularioCita {
   id_cliente: number | null;
@@ -31,6 +36,8 @@ export interface FormularioCita {
   observaciones: string;
 }
 
+
+// Define los filtros disponibles para consultar citas
 export interface FiltrosCitas {
   busqueda?: string;
   fecha?: string | null;

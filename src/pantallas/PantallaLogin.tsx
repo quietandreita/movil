@@ -10,6 +10,8 @@ import { colores, espacio, radio, tipografia } from "@/constantes/tema";
 import { useAuth } from "@/contexto/AuthContext";
 import { hayErrores, validarLogin, type ErroresFormulario } from "@/utilidades/validaciones";
 
+
+// Muestra el formulario para iniciar sesión
 export function PantallaLogin() {
   const { iniciarSesion, avisoSesion, limpiarAviso } = useAuth();
   const [correo, setCorreo] = useState("");
@@ -19,6 +21,7 @@ export function PantallaLogin() {
   const [enviando, setEnviando] = useState(false);
   const refContrasena = useRef<TextInput>(null);
 
+  // Valida los datos e intenta iniciar la sesión
   async function manejarIngreso() {
     limpiarAviso();
     setErrorGeneral(null);
@@ -100,6 +103,8 @@ export function PantallaLogin() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   centro: {
     flex: 1,

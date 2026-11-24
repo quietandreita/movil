@@ -1,4 +1,4 @@
-// Paleta basada en el diseño de referencia (tonos pizarra sobre fondo blanco)
+// Paleta de colores y estilos de la aplicación
 export const colores = {
   primario: "#344A5E",
   primarioOscuro: "#26384A",

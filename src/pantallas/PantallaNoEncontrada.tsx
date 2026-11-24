@@ -5,6 +5,8 @@ import { Boton } from "@/componentes/Boton";
 import { Pantalla } from "@/componentes/Pantalla";
 import { colores, espacio, tipografia } from "@/constantes/tema";
 
+
+// Muestra un mensaje cuando la pantalla solicitada no está disponible
 export function PantallaNoEncontrada() {
   const router = useRouter();
 
@@ -19,6 +21,8 @@ export function PantallaNoEncontrada() {
   );
 }
 
+
+// Define los estilos utilizados en la pantalla
 const estilos = StyleSheet.create({
   centro: {
     flex: 1,
