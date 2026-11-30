@@ -9,6 +9,8 @@ from werkzeug.exceptions import HTTPException
 from app import db
 from app.comunes import ErrorAPI, ProveedorJSON, respuesta_error, respuesta_exito
 from app.config import Config
+from app.avisos_citas import iniciar_recordatorios
+
 
 _MENSAJES_HTTP = {
     400: "La solicitud no es válida.",
@@ -107,4 +109,5 @@ def create_app(config_clase: type[Config] = Config) -> Flask:
             respuesta.headers["X-Token-Renovado"] = token
         return respuesta
 
+    iniciar_recordatorios(app)
     return app

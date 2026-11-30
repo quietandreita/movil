@@ -47,6 +47,16 @@ class Config:
     WHATSAPP_API_URL = os.getenv("WHATSAPP_API_URL", "")
     WHATSAPP_TOKEN = os.getenv("WHATSAPP_TOKEN", "")
     WHATSAPP_TELEFONO_DESTINO = os.getenv("WHATSAPP_TELEFONO_DESTINO", "")
+    WHATSAPP_PLANTILLA = os.getenv("WHATSAPP_PLANTILLA", "")  # alertas de inventario
+    WHATSAPP_IDIOMA = os.getenv("WHATSAPP_IDIOMA", "es")
+    WHATSAPP_PREFIJO_PAIS = os.getenv("WHATSAPP_PREFIJO_PAIS", "52")
+
+    # Avisos a clientas: plantillas (vacías = texto libre) y recordatorio previo a la cita
+    WHATSAPP_PLANTILLA_CONFIRMACION = os.getenv("WHATSAPP_PLANTILLA_CONFIRMACION", "")
+    WHATSAPP_PLANTILLA_RECORDATORIO = os.getenv("WHATSAPP_PLANTILLA_RECORDATORIO", "")
+    RECORDATORIOS_ACTIVOS = _booleano("RECORDATORIOS_ACTIVOS", True)
+    RECORDATORIO_MINUTOS_ANTES = _entero("RECORDATORIO_MINUTOS_ANTES", 1440)  # 24 horas
+    RECORDATORIO_INTERVALO_SEGUNDOS = _entero("RECORDATORIO_INTERVALO_SEGUNDOS", 60)
 
     # Límite del cuerpo de las peticiones (1 MB)
     MAX_CONTENT_LENGTH = 1024 * 1024

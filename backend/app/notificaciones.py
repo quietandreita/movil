@@ -7,7 +7,10 @@ Se entregan por un "notificador": el local (dentro de la app) o WhatsApp (prepar
 pero sin conectar). Cuál se usa se elige con NOTIFICADOR en el archivo .env.
 """
 
-from typing import Any
+import json
+import urllib.error
+import urllib.request
+from typing import Any, Optional
 
 from flask import Blueprint, current_app, g
 
@@ -36,8 +39,8 @@ def registrar_alerta_inventario(cursor, producto: dict[str, Any]) -> list[int]:
     Se llama dentro de la misma transacción del movimiento."""
     mensaje = (
         f"Inventario bajo: {producto['nombre']}. "
-        f"Stock actual {producto['stock_actual']}, stock mínimo {producto['stock_minimo']}. "
-        "Se recomienda generar una solicitud de reposición."
+        f"Tienes una cantidad de {producto['stock_actual']}, el stock mínimo es de {producto['stock_minimo']}. "
+        f"Se recomienda generar una solicitud de reposición."
     )
     cursor.execute(
         """
@@ -78,36 +81,108 @@ class NotificadorLocal:
         )
         return True
 
+    def enviar_a(
+        self, telefono: Optional[str], texto: str, plantilla: str = "", parametros: Optional[list[str]] = None
+    ) -> bool:
+        """Avisos a clientas: sin canal externo, solo queda registrado en el log."""
+        current_app.logger.info("Aviso para %s (solo local): %s", telefono, texto)
+        return True
+
 
 class NotificadorWhatsApp:
-    """Punto de integración para WhatsApp.
+    """Envía mensajes por la WhatsApp Cloud API de Meta.
 
-    Queda preparado para el proveedor que contrate el salón (por ejemplo, la API de
-    WhatsApp Business). Las credenciales van en el .env, nunca en el código.
-    Mientras no esté implementado, la alerta se marca como Fallida, pero sigue
-    visible dentro del sistema.
+    - Alertas de inventario (a la propietaria): enviar(). Usa WHATSAPP_PLANTILLA y, si está
+      vacía, texto libre.
+    - Avisos a clientas (confirmación y recordatorio): enviar_a().
+
+    Texto libre: en modo de prueba solo se entrega si el destinatario le escribió al número de
+    Meta en las últimas 24 horas. Con plantilla aprobada se entrega siempre.
     """
 
-    def __init__(self, url: str, token: str, telefono_destino: str):
+    def __init__(
+        self,
+        url: str,
+        token: str,
+        telefono_destino: str,
+        plantilla: str = "",
+        idioma: str = "es",
+    ):
         self.url = url
         self.token = token
         self.telefono_destino = telefono_destino
+        self.plantilla = plantilla
+        self.idioma = idioma
+
+    def _construir_cuerpo(
+        self, telefono: str, texto: str, plantilla: str, parametros: list[str]
+    ) -> dict[str, Any]:
+        if plantilla:
+            return {
+                "messaging_product": "whatsapp",
+                "to": telefono,
+                "type": "template",
+                "template": {
+                    "name": plantilla,
+                    "language": {"code": self.idioma},
+                    "components": [
+                        {
+                            "type": "body",
+                            "parameters": [{"type": "text", "text": valor} for valor in parametros],
+                        }
+                    ],
+                },
+            }
+        return {
+            "messaging_product": "whatsapp",
+            "to": telefono,
+            "type": "text",
+            "text": {"body": texto},
+        }
+
+    def enviar_a(
+        self, telefono: Optional[str], texto: str, plantilla: str = "", parametros: Optional[list[str]] = None
+    ) -> bool:
+        if not (self.url and self.token and telefono):
+            current_app.logger.warning("WhatsApp no está configurado o falta el teléfono; no se envía.")
+            return False
+
+        # Las variables de plantilla no admiten saltos de línea ni espacios repetidos
+        texto = " ".join(str(texto).split())
+        parametros = [" ".join(str(valor).split()) or "-" for valor in (parametros or [texto])]
+
+        peticion = urllib.request.Request(
+            self.url,
+            data=json.dumps(self._construir_cuerpo(telefono, texto, plantilla, parametros)).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.token}",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(peticion, timeout=8) as respuesta:
+                return 200 <= respuesta.status < 300
+        except urllib.error.HTTPError as error:
+            # Meta explica el motivo en el cuerpo (token vencido, fuera de ventana, etc.)
+            detalle = error.read()[:500].decode("utf-8", "replace")
+            current_app.logger.error("WhatsApp rechazó el mensaje (HTTP %s): %s", error.code, detalle)
+            return False
+        except (urllib.error.URLError, TimeoutError) as error:
+            current_app.logger.error("No se pudo contactar a WhatsApp: %s", error)
+            return False
 
     def enviar(self, notificacion: dict[str, Any]) -> bool:
-        if not (self.url and self.token and self.telefono_destino):
+        """Alerta de inventario para la propietaria."""
+        if not self.telefono_destino:
             current_app.logger.warning(
                 "WhatsApp no está configurado; la alerta %s solo queda en el sistema.",
                 notificacion["id_notificacion"],
             )
             return False
-
-        # Aquí va la petición HTTP al proveedor de WhatsApp con self.url, self.token,
-        # self.telefono_destino y notificacion["mensaje"].
-        current_app.logger.warning(
-            "El envío por WhatsApp aún no está implementado (alerta %s).",
-            notificacion["id_notificacion"],
+        return self.enviar_a(
+            self.telefono_destino, notificacion["mensaje"], self.plantilla, [notificacion["mensaje"]]
         )
-        return False
 
 
 def obtener_notificador():
@@ -117,6 +192,8 @@ def obtener_notificador():
             url=current_app.config.get("WHATSAPP_API_URL", ""),
             token=current_app.config.get("WHATSAPP_TOKEN", ""),
             telefono_destino=current_app.config.get("WHATSAPP_TELEFONO_DESTINO", ""),
+            plantilla=current_app.config.get("WHATSAPP_PLANTILLA", ""),
+            idioma=current_app.config.get("WHATSAPP_IDIOMA", "es"),
         )
     return NotificadorLocal()
 
