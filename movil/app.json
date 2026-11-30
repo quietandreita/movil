@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Geo Salon App",
+    "slug": "geo-salon-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "geosalon",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
