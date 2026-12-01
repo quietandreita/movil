@@ -22,8 +22,7 @@ from app.comunes import ErrorNoAutenticado, ErrorPermiso
 from app.db import transaccion
 
 # ---------------------------------------------------------------------------
-# Permisos por rol (única fuente de verdad; la app recibe esta lista al iniciar sesión)
-# ---------------------------------------------------------------------------
+# Permisos por rol, la app recibe esta lista al iniciar sesión
 
 ROL_PROPIETARIA = "Propietaria"
 ROL_ASISTENTE = "Asistente"
@@ -34,6 +33,8 @@ MODULO_AGENDA = "agenda"
 MODULO_COTIZACIONES = "cotizaciones"
 MODULO_INVENTARIO = "inventario"
 MODULO_NOTIFICACIONES = "notificaciones"
+MODULO_CLIENTAS = "clientas"
+MODULO_USUARIOS = "usuarios"
 
 MODULOS_POR_ROL: dict[str, tuple[str, ...]] = {
     ROL_PROPIETARIA: (
@@ -42,8 +43,16 @@ MODULOS_POR_ROL: dict[str, tuple[str, ...]] = {
         MODULO_COTIZACIONES,
         MODULO_INVENTARIO,
         MODULO_NOTIFICACIONES,  # HU-22: las alertas de inventario son para la propietaria
+        MODULO_CLIENTAS,
+        MODULO_USUARIOS,  # solo la propietaria administra las cuentas del personal
     ),
-    ROL_ASISTENTE: (MODULO_CITAS, MODULO_AGENDA, MODULO_COTIZACIONES, MODULO_INVENTARIO),
+    ROL_ASISTENTE: (
+        MODULO_CITAS,
+        MODULO_AGENDA,
+        MODULO_COTIZACIONES,
+        MODULO_INVENTARIO,
+        MODULO_CLIENTAS,
+    ),
     ROL_ESTILISTA: (MODULO_AGENDA,),
 }
 
@@ -58,9 +67,8 @@ def tiene_acceso(rol: str, modulo: str) -> bool:
 
 # ---------------------------------------------------------------------------
 # Contraseñas: solo se guarda su hash, nunca la contraseña
-# ---------------------------------------------------------------------------
 
-# Hash de una contraseña de relleno. Se revisa cuando el correo no existe,
+# Hash de una contraseña de relleno, revisa cuando el correo no existe,
 # para que la respuesta tarde lo mismo y no revele qué correos están registrados.
 _HASH_FICTICIO = generate_password_hash("geo-salon-hash-de-relleno")
 
@@ -146,7 +154,6 @@ def decodificar_token(token: str) -> dict[str, Any]:
 
 # ---------------------------------------------------------------------------
 # Protección de las rutas
-# ---------------------------------------------------------------------------
 
 def _usuario_por_id(cursor, id_usuario: int) -> Optional[dict[str, Any]]:
     cursor.execute(

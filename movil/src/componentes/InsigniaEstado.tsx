@@ -13,6 +13,10 @@ const PALETA: Record<string, { fondo: string; texto: string }> = {
   Fallida: { fondo: colores.errorFondo, texto: colores.error },
   Atendida: { fondo: colores.exitoFondo, texto: colores.exito },
   "Inventario bajo": { fondo: colores.avisoFondo, texto: colores.aviso },
+  Activo: { fondo: colores.exitoFondo, texto: colores.exito },
+  Inactivo: { fondo: colores.errorFondo, texto: colores.error },
+  Bloqueado: { fondo: colores.avisoFondo, texto: colores.aviso },
+  "Tu cuenta": { fondo: colores.primario, texto: colores.blanco },
 };
 
 interface Props {

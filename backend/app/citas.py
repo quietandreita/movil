@@ -15,8 +15,8 @@ from typing import Any, Optional
 
 from flask import Blueprint, current_app, g
 
-from app.catalogos import es_estilista_activa, obtener_cliente, obtener_servicio
-from app.avisos_citas import TIPO_CONFIRMACION, entregar, registrar_aviso
+from app.catalogos import es_estilista_activa, obtener_servicio
+from app.clientas import obtener_cliente
 from app.comunes import (
     ErrorConflicto,
     ErrorNoEncontrado,
@@ -244,9 +244,7 @@ def registrar():
         )
         id_cita = cursor.lastrowid
         guardada = obtener_cita(cursor, id_cita)
-        aviso = registrar_aviso(cursor, id_cita, TIPO_CONFIRMACION)
 
-    entregar([aviso])  # confirmación a la clienta, ya con la cita guardada
     current_app.logger.info("Cita %s registrada por el usuario %s.", id_cita, id_usuario)
     return respuesta_exito(guardada, "Cita registrada correctamente.", 201)
 
@@ -275,9 +273,7 @@ def modificar(id_cita: int):
             ),
         )
         guardada = obtener_cita(cursor, id_cita)
-        aviso = registrar_aviso(cursor, id_cita, TIPO_CONFIRMACION)
 
-    entregar([aviso])  # la clienta recibe la cita con los datos nuevos
     current_app.logger.info("Cita %s modificada por el usuario %s.", id_cita, g.usuario["id_usuario"])
     return respuesta_exito(guardada, "Cita modificada correctamente.")
 

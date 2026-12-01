@@ -9,8 +9,6 @@ from werkzeug.exceptions import HTTPException
 from app import db
 from app.comunes import ErrorAPI, ProveedorJSON, respuesta_error, respuesta_exito
 from app.config import Config
-from app.avisos_citas import iniciar_recordatorios
-
 
 _MENSAJES_HTTP = {
     400: "La solicitud no es válida.",
@@ -58,9 +56,11 @@ def _registrar_rutas(app: Flask) -> None:
     from app.auth import auth_bp
     from app.catalogos import catalogos_bp
     from app.citas import citas_bp
+    from app.clientas import clientas_bp
     from app.cotizaciones import cotizaciones_bp
     from app.inventario import inventario_bp
     from app.notificaciones import notificaciones_bp
+    from app.usuarios import usuarios_bp
 
     @app.get("/api/salud")
     def salud():
@@ -81,6 +81,8 @@ def _registrar_rutas(app: Flask) -> None:
         cotizaciones_bp,
         inventario_bp,
         notificaciones_bp,
+        clientas_bp,
+        usuarios_bp,
     ):
         app.register_blueprint(modulo)
 
@@ -109,5 +111,4 @@ def create_app(config_clase: type[Config] = Config) -> Flask:
             respuesta.headers["X-Token-Renovado"] = token
         return respuesta
 
-    iniciar_recordatorios(app)
     return app

@@ -15,7 +15,7 @@ from typing import Any, Optional
 
 from flask import Blueprint, current_app, g
 
-from app.catalogos import obtener_cliente
+from app.clientas import obtener_cliente
 from app.comunes import (
     ErrorNoEncontrado,
     Validador,

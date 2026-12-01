@@ -1,7 +1,7 @@
-"""Listas de consulta que usan otros módulos: clientas, servicios y estilistas.
-Son de solo lectura; los registros se cargan desde los archivos .sql.
+"""Listas de consulta que usan otros módulos: servicios y estilistas.
+Son de solo lectura: los servicios se cargan desde los archivos .sql y las
+estilistas se administran en usuarios.py. (Las clientas están en clientas.py.)
 
-GET /api/clientes     clientas (con búsqueda por nombre o teléfono)
 GET /api/servicios    servicios del salón con su precio
 GET /api/estilistas   estilistas activas (para asignar citas y filtrar la agenda)
 """
@@ -10,7 +10,7 @@ from typing import Any, Optional
 
 from flask import Blueprint
 
-from app.comunes import Validador, parametros, respuesta_exito
+from app.comunes import respuesta_exito
 from app.db import transaccion
 from app.seguridad import MODULO_AGENDA, MODULO_CITAS, MODULO_COTIZACIONES, requiere_modulo
 
@@ -18,16 +18,7 @@ catalogos_bp = Blueprint("catalogos", __name__, url_prefix="/api")
 
 
 # ---------------------------------------------------------------------------
-# Consultas a la base de datos (también las usan citas y cotizaciones)
-# ---------------------------------------------------------------------------
-
-def obtener_cliente(cursor, id_cliente: int) -> Optional[dict[str, Any]]:
-    cursor.execute(
-        "SELECT id_cliente, nombre, telefono, observaciones FROM cliente WHERE id_cliente = %s",
-        (id_cliente,),
-    )
-    return cursor.fetchone()
-
+# Consultas a la base de datos también las usa citas.py
 
 def obtener_servicio(cursor, id_servicio: int) -> Optional[dict[str, Any]]:
     cursor.execute(
@@ -57,39 +48,6 @@ def es_estilista_activa(cursor, id_usuario: int) -> bool:
 # ---------------------------------------------------------------------------
 # Rutas
 # ---------------------------------------------------------------------------
-
-@catalogos_bp.get("/clientes")
-@requiere_modulo(MODULO_CITAS, MODULO_COTIZACIONES)
-def listar_clientes():
-    validador = Validador(parametros())
-    busqueda = validador.texto("busqueda", "búsqueda", requerido=False, max_longitud=100)
-    validador.verificar()
-
-    with transaccion() as cursor:
-        if busqueda:
-            patron = f"%{busqueda}%"
-            cursor.execute(
-                """
-                SELECT id_cliente, nombre, telefono, observaciones
-                FROM cliente
-                WHERE nombre LIKE %s OR telefono LIKE %s
-                ORDER BY nombre
-                LIMIT 100
-                """,
-                (patron, patron),
-            )
-        else:
-            cursor.execute(
-                """
-                SELECT id_cliente, nombre, telefono, observaciones
-                FROM cliente
-                ORDER BY nombre
-                LIMIT 100
-                """
-            )
-        clientes = list(cursor.fetchall())
-    return respuesta_exito(clientes)
-
 
 @catalogos_bp.get("/servicios")
 @requiere_modulo(MODULO_CITAS, MODULO_COTIZACIONES)
