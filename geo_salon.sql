@@ -466,3 +466,28 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON geo_salon_app.* TO 'geo_salon_api'@'loca
 GRANT SELECT, INSERT, UPDATE, DELETE ON geo_salon_app.* TO 'geo_salon_api'@'127.0.0.1';
 
 FLUSH PRIVILEGES;
+
+
+
+-- Avisos a clientas (confirmación y recordatorio de cita)
+
+USE geo_salon_app;
+
+ALTER TABLE notificacion
+    MODIFY COLUMN tipo ENUM('Recordatorio', 'Promocion', 'Aviso', 'Confirmacion') NOT NULL,
+    ADD COLUMN id_cita    INT      NULL AFTER id_producto,
+    ADD COLUMN fecha_cita DATETIME NULL AFTER id_cita,
+    ADD INDEX idx_notificacion_cita (id_cita, tipo, fecha_cita),
+    ADD CONSTRAINT fk_notificacion_cita
+        FOREIGN KEY (id_cita) REFERENCES cita (id_cita)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL;
+
+
+-- Pedido de reposición al proveedor por WhatsApp
+-- Nombre de la persona con quien se habla en cada proveedor (opcional)
+ALTER TABLE proveedor
+    ADD COLUMN contacto VARCHAR(100) NULL AFTER nombre;
+
+INSERT INTO proveedor (nombre, contacto, telefono)
+VALUES ('Prueba', 'Fernanda', '3512811707');

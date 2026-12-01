@@ -58,6 +58,8 @@ class Config:
     RECORDATORIO_MINUTOS_ANTES = _entero("RECORDATORIO_MINUTOS_ANTES", 1440)  # 24 horas
     RECORDATORIO_INTERVALO_SEGUNDOS = _entero("RECORDATORIO_INTERVALO_SEGUNDOS", 60)
 
+    WHATSAPP_PLANTILLA_PEDIDO = os.getenv("WHATSAPP_PLANTILLA_PEDIDO", "")  # pedido al proveedor
+
     # Límite del cuerpo de las peticiones (1 MB)
     MAX_CONTENT_LENGTH = 1024 * 1024
 

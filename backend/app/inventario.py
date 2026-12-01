@@ -15,6 +15,7 @@ from typing import Any, Optional
 import pymysql
 from flask import Blueprint, current_app, g
 
+from app.avisos_proveedor import avisar_proveedor
 from app.comunes import (
     ErrorConflicto,
     ErrorNoEncontrado,
@@ -316,4 +317,16 @@ def generar_solicitud():
     current_app.logger.info(
         "Solicitud de reposición %s generada por el usuario %s.", id_solicitud, g.usuario["id_usuario"]
     )
-    return respuesta_exito(solicitud, "Solicitud de reposición generada correctamente.", 201)
+
+    # Pedido al proveedor por WhatsApp (después del COMMIT; si falla, la solicitud sigue guardada)
+    enviado = avisar_proveedor(solicitud)
+    
+    if enviado:
+        solicitud["estado"] = "Enviada"
+        mensaje = "Solicitud generada y enviada al proveedor por WhatsApp."
+    elif enviado is False:
+        mensaje = "Solicitud generada, pero no se pudo enviar por WhatsApp. Quedó pendiente."
+    else:
+        mensaje = "Solicitud de reposición generada correctamente."
+
+    return respuesta_exito(solicitud, mensaje, 201)
